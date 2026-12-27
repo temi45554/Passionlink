@@ -10,6 +10,12 @@ const IS_RENDER = Boolean(process.env.RENDER_EXTERNAL_URL);
 const PORT = Number(process.env.PORT || (IS_RENDER ? 10000 : 3000));
 const HOST = IS_RENDER ? "0.0.0.0" : process.env.HOST || "127.0.0.1";
 const BASE_URL = process.env.APP_BASE_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
+const TRUSTED_FRONTEND_ORIGINS = new Set(
+  [BASE_URL, ...(process.env.PUBLIC_FRONTEND_ORIGINS || "").split(",")]
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+    .map((origin) => new URL(origin).origin)
+);
 const SUPABASE_URL = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
@@ -389,7 +395,8 @@ function requireAdmin(request, response) {
 function isSameOrigin(request) {
   if (!request.headers.origin || !request.headers.host) return false;
   try {
-    return new URL(request.headers.origin).host === request.headers.host;
+    const origin = new URL(request.headers.origin);
+    return origin.host === request.headers.host || TRUSTED_FRONTEND_ORIGINS.has(origin.origin);
   } catch {
     return false;
   }

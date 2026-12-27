@@ -32,3 +32,7 @@ npm start
 ```
 
 The existing local SQLite file, if present, is not automatically imported into Supabase.
+
+## Netlify frontend
+
+The Node.js API must run on Render; Netlify only serves the static frontend. The [`netlify.toml`](./netlify.toml) configuration proxies `/api/*` requests from `https://passionlink.netlify.app` to Render, so pricing, checkout, and admin requests work without changing the frontend URLs. Keep `PUBLIC_FRONTEND_ORIGINS` set on Render to the exact Netlify site origin. If you use a different custom frontend domain, update that variable and the Netlify proxy destination as needed.
