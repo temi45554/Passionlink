@@ -2,7 +2,7 @@
 
 PassionLink is a Node.js booking app. The server handles Paystack checkout, stores users/bookings/email queue data in Supabase, and serves the private admin page.
 
-Paystack checkout uses NGN; the current half-day and full-day prices are ₦1,000 and ₦3,000.
+Base prices are $1,000 for half day and $3,000 for full day. The app converts them to NGN using Frankfurter's latest USD/NGN reference rate and locks each quote for 15 minutes. A foreign card issuer may apply a different conversion rate or fees.
 
 ## Deploy to Render
 

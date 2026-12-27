@@ -26,7 +26,7 @@
 
       <div class="account-flow" aria-label="How booking and payment will work">
         <div class="account-flow-item"><span class="account-flow-number">01</span><span><strong>Send a booking request</strong><span>Choose your preferences and date on the booking page.</span></span></div>
-        <div class="account-flow-item"><span class="account-flow-number">02</span><span><strong>Create your account and pay</strong><span>Paystack checkout accepts card payments only. The amount is based on your booking duration.</span></span></div>
+        <div class="account-flow-item"><span class="account-flow-number">02</span><span><strong>Create your account and pay</strong><span>Paystack checkout accepts card payments only. The NGN amount is calculated from a live USD/NGN reference rate.</span></span></div>
         <div class="account-flow-item"><span class="account-flow-number">03</span><span><strong>Admin reviews your request</strong><span>Your booking is saved after payment and can then be reviewed.</span></span></div>
       </div>
       <p class="meeting-note">Your preferred public meeting address belongs on the booking request, not in your account details.</p>
@@ -41,6 +41,7 @@
         <div><span>Booking</span><strong id="summary-duration"></strong></div>
         <div><span>Date &amp; start</span><strong id="summary-date-time"></strong></div>
         <div class="summary-total"><span>Total</span><strong id="summary-amount"></strong></div>
+        <p class="summary-rate" id="summary-rate" hidden></p>
       </div>
       <form class="account-form" id="account-form">
         <label for="full-name">Full name
@@ -58,7 +59,7 @@
         <label class="agreement"><input id="adult-confirmation" name="adult-confirmation" type="checkbox" required><span>I confirm I am 18 or older.</span></label>
         <button class="button button-primary submit-button" type="submit">Create account &amp; continue to card payment <span aria-hidden="true">→</span></button>
         <p class="account-message" id="account-message" aria-live="polite"></p>
-        <p class="account-warning">Card payment is handled by Paystack. This website never collects card details. The checkout shows the required payment currency.</p>
+        <p class="account-warning">Card payment is handled by Paystack; this website never collects card details. Foreign card providers may apply their own exchange rate or fees.</p>
       </form>
     </section>
   </main>

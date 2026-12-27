@@ -108,6 +108,7 @@ h1 span, .section-heading h2 span { color: var(--pink); }
 .checkout-summary strong { color: var(--text); text-align: right; }
 .checkout-summary .summary-total { padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); font-weight: 700; }
 .checkout-summary .summary-total strong { color: var(--pink); font-size: 14px; }
+.checkout-summary .summary-rate { margin: 0; color: #a99eaa; font-size: 9px; line-height: 1.6; }
 .account-form { display: grid; gap: 11px; }
 .account-form label:not(.agreement) { color: #eee5ef; font-size: 10px; font-weight: 600; }
 .account-form input:not([type="checkbox"]) { width: 100%; min-width: 0; margin-top: 7px; padding: 12px; border: 1px solid rgba(255,255,255,.13); border-radius: 10px; outline: none; color: #fffaf8; background: rgba(20,15,26,.58); font-size: 11px; }

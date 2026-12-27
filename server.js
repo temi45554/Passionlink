@@ -22,10 +22,13 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const ADMIN_SESSION_LENGTH_MS = 8 * 60 * 60 * 1000;
 const ADMIN_COOKIE_NAME = "passionlink_admin";
 const CURRENCY = "NGN";
+const USD_NGN_RATE_URL = "https://api.frankfurter.dev/v2/rate/usd/ngn";
+const USD_NGN_RATE_CACHE_MS = 15 * 60 * 1000;
+const PRICING_QUOTE_TTL_MS = 15 * 60 * 1000;
 const MAX_BODY_BYTES = 16 * 1024;
-const PRICES = {
-  "Half day": { amount: 100000 },
-  "Full day": { amount: 300000 }
+const USD_PRICE_CENTS = {
+  "Half day": 100000,
+  "Full day": 300000
 };
 const PUBLIC_FILES = new Set([
   "index.html",
@@ -40,6 +43,8 @@ const PUBLIC_FILES = new Set([
 ]);
 const adminSessions = new Map();
 const failedAdminLogins = new Map();
+const pricingQuotes = new Map();
+let usdNgnRateCache = null;
 
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
   throw new Error("PORT must be a valid TCP port.");
@@ -66,6 +71,119 @@ function formatCurrency(amountInMinorUnits, currency = CURRENCY) {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0
   }).format(amountInMinorUnits / 100);
+}
+
+function formatUsd(amountInCents) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(amountInCents / 100);
+}
+
+function formatExchangeRate(rate) {
+  return new Intl.NumberFormat("en-NG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4
+  }).format(rate);
+}
+
+async function getUsdNgnRate() {
+  if (usdNgnRateCache && Date.now() - usdNgnRateCache.fetchedAt < USD_NGN_RATE_CACHE_MS) {
+    return usdNgnRateCache;
+  }
+
+  let response;
+  try {
+    response = await fetch(USD_NGN_RATE_URL, { signal: AbortSignal.timeout(10000) });
+  } catch (cause) {
+    throw Object.assign(new Error("Could not retrieve the current USD/NGN exchange rate."), {
+      statusCode: 502,
+      cause
+    });
+  }
+  if (!response.ok) {
+    throw Object.assign(new Error(`Exchange-rate service returned HTTP ${response.status}.`), { statusCode: 502 });
+  }
+
+  let result;
+  try {
+    result = await response.json();
+  } catch (cause) {
+    throw Object.assign(new Error("Exchange-rate service returned invalid data."), { statusCode: 502, cause });
+  }
+  const rate = Number(result.rate);
+  if (
+    result.base !== "USD" ||
+    result.quote !== "NGN" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(result.date || "") ||
+    !Number.isFinite(rate) ||
+    rate <= 0
+  ) {
+    throw Object.assign(new Error("Exchange-rate service returned an invalid USD/NGN rate."), { statusCode: 502 });
+  }
+
+  usdNgnRateCache = { rate, date: result.date, fetchedAt: Date.now() };
+  return usdNgnRateCache;
+}
+
+function createPricingQuote(rateData) {
+  const now = Date.now();
+  for (const [quoteId, quote] of pricingQuotes) {
+    if (quote.expiresAt <= now) pricingQuotes.delete(quoteId);
+  }
+  if (pricingQuotes.size >= 1000) {
+    pricingQuotes.delete(pricingQuotes.keys().next().value);
+  }
+
+  const quoteId = crypto.randomUUID();
+  const prices = Object.fromEntries(Object.entries(USD_PRICE_CENTS).map(([duration, usdAmountCents]) => {
+    const amountNaira = Math.round((usdAmountCents * rateData.rate) / 100);
+    const amount = amountNaira * 100;
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      throw Object.assign(new Error("The converted booking price is invalid."), { statusCode: 502 });
+    }
+    return [duration, {
+      amount,
+      usdAmountCents,
+      display: formatCurrency(amount),
+      usdDisplay: formatUsd(usdAmountCents)
+    }];
+  }));
+  const quote = {
+    quoteId,
+    currency: CURRENCY,
+    rate: rateData.rate,
+    rateDate: rateData.date,
+    expiresAt: now + PRICING_QUOTE_TTL_MS,
+    prices
+  };
+  pricingQuotes.set(quoteId, quote);
+  return quote;
+}
+
+function publicPricingQuote(quote) {
+  return {
+    quoteId: quote.quoteId,
+    currency: quote.currency,
+    rate: quote.rate,
+    rateDisplay: formatExchangeRate(quote.rate),
+    rateDate: quote.rateDate,
+    expiresAt: new Date(quote.expiresAt).toISOString(),
+    prices: quote.prices
+  };
+}
+
+function getPricingQuote(quoteId) {
+  const quote = pricingQuotes.get(quoteId);
+  if (!quote || quote.expiresAt <= Date.now()) {
+    pricingQuotes.delete(quoteId);
+    throw Object.assign(new Error("Your price quote expired. Return to the booking page to get the latest price."), {
+      statusCode: 409
+    });
+  }
+  return quote;
 }
 
 async function supabaseRequest(resource, options = {}) {
@@ -446,7 +564,9 @@ async function sendBookingEmails(reference, payUrl, customer, booking, price) {
     ["Date", booking.date],
     ["Preferred start", booking.startTime],
     ["Duration", booking.duration],
-    ["Amount", formatCurrency(price.amount)],
+    ["Amount due", price.display],
+    ["USD base price", price.usdDisplay],
+    ["USD/NGN reference rate", `1 USD = NGN ${formatExchangeRate(price.rate)} (as of ${price.rateDate})`],
     ["Preferences", booking.preferences],
     ["Meeting address", booking.meetingAddress]
   ];
@@ -483,7 +603,11 @@ async function sendPaymentEmails(checkout, booking, reference) {
     ["Date", booking.date],
     ["Preferred start", booking.startTime],
     ["Duration", booking.duration],
-    ["Amount", amount],
+    ["Amount paid", amount],
+    ...(Number.isSafeInteger(booking.usdAmountCents) ? [
+      ["USD base price", formatUsd(booking.usdAmountCents)],
+      ["USD/NGN reference rate", `1 USD = NGN ${formatExchangeRate(booking.usdNgnRate)} (as of ${booking.exchangeRateDate})`]
+    ] : []),
     ["Payment reference", reference]
   ];
   await Promise.all([
@@ -621,8 +745,11 @@ function validateBookingPayload(payload) {
   if (typeof booking.preferences !== "string" || booking.preferences.trim().length < 2 || booking.preferences.length > 1000) {
     throw new Error("Describe the kind of companion you are looking for.");
   }
-  if (!Object.prototype.hasOwnProperty.call(PRICES, booking.duration)) {
+  if (!Object.prototype.hasOwnProperty.call(USD_PRICE_CENTS, booking.duration)) {
     throw new Error("Choose a half-day or full-day booking.");
+  }
+  if (typeof booking.pricingQuoteId !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(booking.pricingQuoteId)) {
+    throw new Error("Refresh the booking page to get a current price.");
   }
   if (!["Morning", "Afternoon", "Evening"].includes(booking.startTime)) {
     throw new Error("Choose a preferred start time.");
@@ -649,7 +776,12 @@ function validateBookingPayload(payload) {
 
 async function initializePaystackCheckout(payload) {
   requireSupabaseConfig();
-  const price = PRICES[payload.booking.duration];
+  const quote = getPricingQuote(payload.booking.pricingQuoteId);
+  const price = {
+    ...quote.prices[payload.booking.duration],
+    rate: quote.rate,
+    rateDate: quote.rateDate
+  };
   const email = payload.email.trim().toLowerCase();
   const existingUser = await getUserByEmail(email);
 
@@ -691,7 +823,10 @@ async function initializePaystackCheckout(payload) {
         channels: ["card"],
         metadata: {
           booking_id: bookingId,
-          duration: payload.booking.duration
+          duration: payload.booking.duration,
+          usd_amount_cents: price.usdAmountCents,
+          usd_ngn_rate: quote.rate,
+          exchange_rate_date: quote.rateDate
         }
       }),
       signal: AbortSignal.timeout(15000)
@@ -729,7 +864,11 @@ async function initializePaystackCheckout(payload) {
       startTime: payload.booking.startTime,
       duration: payload.booking.duration,
       phone: payload.booking.phone.trim(),
-      meetingAddress: payload.booking.meetingAddress.trim()
+      meetingAddress: payload.booking.meetingAddress.trim(),
+      pricingQuoteId: quote.quoteId,
+      usdAmountCents: price.usdAmountCents,
+      usdNgnRate: quote.rate,
+      exchangeRateDate: quote.rateDate
     },
     amount: price.amount,
     currency: CURRENCY,
@@ -835,6 +974,24 @@ const server = http.createServer(async (request, response) => {
     url = new URL(request.url, BASE_URL);
   } catch {
     sendJson(response, 400, { error: "Invalid request URL." });
+    return;
+  }
+
+  if (url.pathname === "/api/pricing" && request.method === "GET") {
+    try {
+      const quoteId = url.searchParams.get("quoteId");
+      const quote = quoteId
+        ? getPricingQuote(quoteId)
+        : createPricingQuote(await getUsdNgnRate());
+      sendJson(response, 200, publicPricingQuote(quote));
+    } catch (error) {
+      if (error.statusCode !== 409) console.error("Could not load live booking prices.", error);
+      sendJson(response, error.statusCode || 502, {
+        error: error.statusCode === 409
+          ? error.message
+          : "Live USD/NGN pricing is temporarily unavailable."
+      });
+    }
     return;
   }
 

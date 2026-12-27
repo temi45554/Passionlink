@@ -67,10 +67,11 @@
           <fieldset class="duration-field">
             <legend>How long would you like to book?</legend>
             <div class="duration-options">
-              <label class="duration-option"><input type="radio" name="duration" value="Half day" required><span><strong>Half day</strong><small>Up to 4 hours · 1,000</small></span></label>
-              <label class="duration-option"><input type="radio" name="duration" value="Full day"><span><strong>Full day</strong><small>Up to 8 hours · 3,000</small></span></label>
+              <label class="duration-option"><input type="radio" name="duration" value="Half day" required><span><strong>Half day</strong><small>Up to 4 hours · <span data-duration-price="Half day">Loading price…</span></small></span></label>
+              <label class="duration-option"><input type="radio" name="duration" value="Full day"><span><strong>Full day</strong><small>Up to 8 hours · <span data-duration-price="Full day">Loading price…</span></small></span></label>
             </div>
           </fieldset>
+          <p class="form-note" id="pricing-note" role="status" aria-live="polite">Loading the latest USD/NGN reference rate…</p>
 
           <div class="field-row">
             <div class="field-group">
@@ -90,9 +91,9 @@
           <input id="meeting-address" name="meeting-address" type="text" autocomplete="street-address" placeholder="Enter a public place or address">
 
           <label class="agreement"><input id="adult-confirmation" name="adult-confirmation" type="checkbox" required><span>I confirm I am 18 or older. Bookings are for public, non-sexual companionship.</span></label>
-          <button class="button button-primary submit-button" type="submit">Send booking request <span aria-hidden="true">→</span></button>
+          <button class="button button-primary submit-button" type="submit" disabled>Send booking request <span aria-hidden="true">→</span></button>
           <p class="form-message" id="form-message" aria-live="polite"></p>
-          <p class="form-note">Demo only: your information is not sent or saved.</p>
+          <p class="form-note">Your amount is locked for 15 minutes. Foreign card providers may apply their own exchange rate or fees.</p>
         </form>
       </div>
       <a class="scroll-cue" href="#how-it-works"><span></span> See how booking works</a>
