@@ -6,8 +6,9 @@ const http = require("node:http");
 const path = require("node:path");
 
 const ROOT = __dirname;
-const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.HOST || "127.0.0.1";
+const IS_RENDER = Boolean(process.env.RENDER_EXTERNAL_URL);
+const PORT = Number(process.env.PORT || (IS_RENDER ? 10000 : 3000));
+const HOST = IS_RENDER ? "0.0.0.0" : process.env.HOST || "127.0.0.1";
 const BASE_URL = process.env.APP_BASE_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
 const SUPABASE_URL = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
