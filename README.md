@@ -1,1 +1,28 @@
-# Passionlink
+# PassionLink
+
+PassionLink is a Node.js booking app. The server handles Paystack checkout, stores users/bookings/email queue data in Supabase, and serves the private admin page.
+
+## Deploy to Render
+
+1. In Supabase, run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.
+2. In Render, choose **New → Blueprint** and connect `temi45554/Passionlink`. Render reads [`render.yaml`](./render.yaml) and creates the web service.
+3. Enter the requested values in the Render dashboard:
+   - `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`
+   - `PAYSTACK_SECRET_KEY`
+   - `BREVO_API_KEY` and `BREVO_SENDER_EMAIL`
+   - `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` (at least 12 characters)
+4. Wait for the first deployment, then open the `onrender.com` URL Render gives you. The server uses Render's external URL for Paystack's callback unless `APP_BASE_URL` is explicitly set.
+
+Keep all secret values in Render's environment settings. Never put the Supabase service-role key, Paystack secret, Brevo API key, or admin password in browser code or commit them to GitHub.
+
+GitHub Pages can serve static files, but it cannot run this Node.js server or its APIs. Use the Render URL for booking, checkout, and admin features; the GitHub Pages URL is not the deployed application.
+
+## Run locally
+
+Use Node.js 22.13 or newer. Copy `.env.example` to `.env`, fill in the same service credentials, then run:
+
+```powershell
+npm start
+```
+
+The existing local SQLite file, if present, is not automatically imported into Supabase.

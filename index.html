@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17121f">
+  <meta name="description" content="Describe the adult companion you're looking for, then request a date and booking duration.">
+  <title>PassionLink — Companion Bookings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="page-glow page-glow-one" aria-hidden="true"></div>
+  <div class="page-glow page-glow-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="PassionLink home"><span class="brand-mark" aria-hidden="true">✳</span> passionlink</a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#booking">Your preferences</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#booking">Booking form</a>
+    </nav>
+    <a class="button button-small button-glass" href="#booking">Request a booking <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Adults 18+ · Meet on your terms</div>
+        <h1 id="hero-title">Tell us who<br>you have <span>in mind.</span></h1>
+        <p class="hero-description">Describe the kind of adult companion you'd like to meet, then choose your date, start time, and half-day or full-day booking.</p>
+        <a class="button button-primary" href="#booking">Start your request <span aria-hidden="true">→</span></a>
+        <div class="hero-points">
+          <span><i aria-hidden="true">✓</i> Tell us what you're looking for</span>
+          <span><i aria-hidden="true">✓</i> Choose your date and duration</span>
+        </div>
+      </div>
+
+      <div class="hero-card glass-card" id="booking">
+        <div class="booking-heading">
+          <div><div class="section-label">Your plans, your choice</div><h2>Request a booking</h2></div>
+          <span class="booking-icon" aria-hidden="true">✳</span>
+        </div>
+        <form class="booking-form" id="booking-form">
+          <label for="preferences">What kind of adult companion are you looking for?</label>
+          <textarea id="preferences" name="preferences" rows="3" placeholder="Describe the personality, interests, or qualities you'd like..." required></textarea>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="date">Preferred date</label>
+              <input id="date" name="date" type="date" required>
+            </div>
+            <div class="field-group">
+              <label for="start-time">Preferred start time</label>
+              <select id="start-time" name="start-time" required>
+                <option value="" selected disabled>Choose a time</option>
+                <option>Morning</option>
+                <option>Afternoon</option>
+                <option>Evening</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset class="duration-field">
+            <legend>How long would you like to book?</legend>
+            <div class="duration-options">
+              <label class="duration-option"><input type="radio" name="duration" value="Half day" required><span><strong>Half day</strong><small>Up to 4 hours · 1,000</small></span></label>
+              <label class="duration-option"><input type="radio" name="duration" value="Full day"><span><strong>Full day</strong><small>Up to 8 hours · 3,000</small></span></label>
+            </div>
+          </fieldset>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="name">Your full name</label>
+              <input id="name" name="name" type="text" placeholder="Full name" autocomplete="name" required>
+            </div>
+            <div class="field-group">
+              <label for="phone">Phone number</label>
+              <input id="phone" name="phone" type="tel" placeholder="Your number" autocomplete="tel" required>
+            </div>
+          </div>
+
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+
+          <label for="meeting-address">Preferred public meeting address <span class="optional">(optional)</span></label>
+          <input id="meeting-address" name="meeting-address" type="text" autocomplete="street-address" placeholder="Enter a public place or address">
+
+          <label class="agreement"><input id="adult-confirmation" name="adult-confirmation" type="checkbox" required><span>I confirm I am 18 or older. Bookings are for public, non-sexual companionship.</span></label>
+          <button class="button button-primary submit-button" type="submit">Send booking request <span aria-hidden="true">→</span></button>
+          <p class="form-message" id="form-message" aria-live="polite"></p>
+          <p class="form-note">Demo only: your information is not sent or saved.</p>
+        </form>
+      </div>
+      <a class="scroll-cue" href="#how-it-works"><span></span> See how booking works</a>
+    </section>
+
+    <section class="steps-section" id="how-it-works">
+      <div class="section-heading centered-heading">
+        <div><div class="section-label">Simple from start to finish</div><h2>Describe. Request.<br><span>Wait for confirmation.</span></h2></div>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card glass-card"><span class="step-number">01</span><span class="step-icon" aria-hidden="true">⌕</span><h3>Describe who you'd like</h3><p>Tell us the qualities and interests you'd prefer in an adult companion.</p></article>
+        <article class="step-card glass-card"><span class="step-number">02</span><span class="step-icon" aria-hidden="true">▦</span><h3>Pick your date and time</h3><p>Choose a preferred date, start time, and half-day or full-day duration.</p></article>
+        <article class="step-card glass-card"><span class="step-number">03</span><span class="step-icon" aria-hidden="true">↗</span><h3>Send your request</h3><p>Leave your contact details so the booking can be reviewed and confirmed.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">✳</span> passionlink</a>
+    <p>Adults 18+. Respect, clear boundaries, and public meetups.</p>
+    <span>© 2026 PassionLink</span>
+  </footer>
+</body>
+</html>

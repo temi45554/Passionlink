@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17121f">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Private PassionLink booking administration.">
+  <title>Admin — PassionLink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <header class="site-header admin-topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> passionlink <span class="admin-badge">ADMIN</span></div>
+    <div class="admin-topbar-actions">
+      <span id="admin-identity"></span>
+      <button class="button button-small button-glass" id="admin-logout" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main class="admin-login" id="admin-login-view">
+    <section class="admin-login-card glass-card" aria-labelledby="admin-login-title">
+      <div class="section-label">Private workspace</div>
+      <h1 id="admin-login-title">Admin sign in</h1>
+      <p>Sign in to review booking requests and customer contact details.</p>
+      <form class="admin-login-form" id="admin-login-form">
+        <label for="admin-email">Admin email
+          <input id="admin-email" name="email" type="email" autocomplete="username" required>
+        </label>
+        <label for="admin-password">Password
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="button button-primary submit-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        <p class="admin-message" id="admin-login-message" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <div class="admin-layout" id="admin-app" hidden>
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <p class="sidebar-label">WORKSPACE</p>
+      <a class="admin-nav-link is-active" href="#overview"><span aria-hidden="true">▦</span> Overview</a>
+      <a class="admin-nav-link" href="#bookings"><span aria-hidden="true">▣</span> Bookings</a>
+      <div class="sidebar-note"><strong>Private admin</strong><span>Booking and account details are visible only after you sign in.</span></div>
+    </aside>
+
+    <main class="admin-content">
+      <div class="admin-heading" id="overview">
+        <div><div class="section-label">PassionLink admin</div><h1>Overview</h1><p>Manage payment and booking requests.</p></div>
+        <div class="admin-heading-actions">
+          <button class="button button-glass refresh-button" id="retry-emails" type="button">Retry emails</button>
+          <button class="button button-glass refresh-button" id="refresh-bookings" type="button">Refresh</button>
+        </div>
+      </div>
+      <p class="admin-explanation">Accepting or declining updates the booking and emails the customer when Brevo is configured. Refunds must still be handled separately. Use “Retry emails” for messages waiting to send.</p>
+      <p class="admin-notice" id="admin-notice" role="status" aria-live="polite"></p>
+
+      <section class="admin-stats" aria-label="Booking totals">
+        <article class="stat-card glass-card"><span>Total requests</span><strong id="stat-total">—</strong></article>
+        <article class="stat-card glass-card"><span>Awaiting payment</span><strong id="stat-payment-pending">—</strong></article>
+        <article class="stat-card glass-card"><span>Awaiting review</span><strong id="stat-review">—</strong></article>
+        <article class="stat-card glass-card"><span>Accepted</span><strong id="stat-accepted">—</strong></article>
+        <article class="stat-card glass-card"><span>Declined</span><strong id="stat-declined">—</strong></article>
+        <article class="stat-card glass-card"><span>Emails needing retry</span><strong id="stat-emails">—</strong></article>
+      </section>
+
+      <section class="admin-bookings" id="bookings" aria-labelledby="bookings-title">
+        <div class="bookings-heading"><div><div class="section-label">Requests and customers</div><h2 id="bookings-title">Bookings</h2></div>
+          <div class="booking-filters" role="group" aria-label="Filter bookings">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="payment_pending" aria-pressed="false">Payment</button>
+            <button type="button" data-filter="paid_pending_review" aria-pressed="false">Review</button>
+            <button type="button" data-filter="accepted" aria-pressed="false">Accepted</button>
+            <button type="button" data-filter="declined" aria-pressed="false">Declined</button>
+          </div>
+        </div>
+        <div class="bookings-list" id="bookings-list" aria-live="polite">
+          <p class="empty-state">Loading booking requests…</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
