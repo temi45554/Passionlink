@@ -58,6 +58,17 @@ bookingForm.addEventListener("submit", (event) => {
   }
 
   const booking = Object.fromEntries(new FormData(bookingForm));
+  const favourRequest = (booking["favour-request"] || "").trim();
+  delete booking["favour-request"];
+  booking.preferences = booking.preferences.trim();
+  if (favourRequest) {
+    const updatedPreferences = `${booking.preferences}\n\nFavour request: ${favourRequest}`;
+    if (updatedPreferences.length > 1000) {
+      bookingMessage.textContent = "Shorten the companion description or favour request so the total is under 1,000 characters.";
+      return;
+    }
+    booking.preferences = updatedPreferences;
+  }
   booking.pricingQuoteId = pricingQuote.quoteId;
 
   try {

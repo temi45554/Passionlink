@@ -4,6 +4,8 @@ PassionLink is a Node.js booking app. The server handles Paystack checkout, stor
 
 Base prices are $1,000 for half day and $3,000 for full day. The app converts them to NGN using Frankfurter's latest USD/NGN reference rate and locks each quote for 15 minutes. A foreign card issuer may apply a different conversion rate or fees.
 
+The booking form accepts an optional special favour/request and includes it with the companion preferences for admin review. It does not change the booking price or guarantee that the request can be accommodated.
+
 ## Deploy to Render
 
 1. In Supabase, run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.
