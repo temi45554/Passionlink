@@ -32,29 +32,69 @@ if (booking && booking.preferences && booking.date && booking.duration) {
   bookingRequired.hidden = false;
 }
 
+async function requestPricingQuote(url) {
+  const response = await fetch(url, { cache: "no-store" });
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("The pricing service returned an unreadable response.");
+  }
+  if (!response.ok) {
+    const error = new Error(result.error || "Could not verify the live price.");
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
 async function loadPricingQuote() {
   try {
-    const response = await fetch(`/api/pricing?quoteId=${encodeURIComponent(booking.pricingQuoteId || "")}`, {
-      cache: "no-store"
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Could not verify the live price.");
+    let result;
+    let refreshed = !booking.pricingQuoteId;
+    if (booking.pricingQuoteId) {
+      try {
+        result = await requestPricingQuote(`/api/pricing?quoteId=${encodeURIComponent(booking.pricingQuoteId)}`);
+      } catch (error) {
+        if (error.status !== 409) throw error;
+        refreshed = true;
+      }
+    }
+    if (!result) result = await requestPricingQuote("/api/pricing");
 
     const price = result.prices[booking.duration];
     if (!price) throw new Error("The selected booking duration is unavailable.");
+    if (new Date(result.expiresAt).getTime() <= Date.now()) {
+      throw new Error("The new price quote expired before it could be loaded. Please try again.");
+    }
+
     pricingQuote = result;
+    booking.pricingQuoteId = result.quoteId;
+    let storageWarning = "";
+    try {
+      sessionStorage.setItem("passionlink-booking", JSON.stringify(booking));
+    } catch (error) {
+      console.error("Could not save the refreshed price quote.", error);
+      storageWarning = " Keep this page open while continuing; this refreshed quote could not be saved to the browser session.";
+    }
+
     document.querySelector("#summary-amount").textContent =
       `${price.display} (from ${price.usdDisplay})`;
     document.querySelector("#summary-rate").textContent =
       `Frankfurter reference rate: $1 USD = ₦${result.rateDisplay} NGN (as of ${result.rateDate}). Price valid for 15 minutes. Your card provider may apply its own exchange rate or fees.`;
     document.querySelector("#summary-rate").hidden = false;
+    accountMessage.textContent = refreshed
+      ? `Your previous price quote expired. We refreshed it; please review the updated total before continuing.${storageWarning}`
+      : storageWarning;
     submitButton.disabled = false;
 
     window.setTimeout(() => {
       if (pricingQuote?.quoteId !== result.quoteId || Date.now() < new Date(result.expiresAt).getTime()) return;
       pricingQuote = null;
       submitButton.disabled = true;
-      accountMessage.textContent = "Your price quote expired. Return to the booking page and restart to get the latest rate.";
+      document.querySelector("#summary-amount").textContent = "Refreshing live price…";
+      accountMessage.textContent = "Your price quote expired. Getting an updated price…";
+      loadPricingQuote();
     }, Math.max(0, new Date(result.expiresAt).getTime() - Date.now()));
   } catch (error) {
     console.error("Could not verify live booking price.", error);
@@ -68,7 +108,8 @@ accountForm.addEventListener("submit", async (event) => {
   if (!accountForm.reportValidity()) return;
   if (!pricingQuote || Date.now() >= new Date(pricingQuote.expiresAt).getTime()) {
     submitButton.disabled = true;
-    accountMessage.textContent = "Your price quote expired. Return to the booking page and restart to get the latest rate.";
+    accountMessage.textContent = "Your price quote expired. Getting an updated price…";
+    loadPricingQuote();
     return;
   }
 
@@ -111,7 +152,9 @@ accountForm.addEventListener("submit", async (event) => {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error || "Couldn't start card checkout. Please try again.");
+      const error = new Error(result.error || "Couldn't start card checkout. Please try again.");
+      error.status = response.status;
+      throw error;
     }
 
     const checkoutUrl = new URL(result.authorizationUrl);
@@ -123,8 +166,14 @@ accountForm.addEventListener("submit", async (event) => {
     window.location.assign(checkoutUrl.href);
   } catch (error) {
     console.error("Could not start Paystack checkout.", error);
-    accountMessage.textContent = error.message || "Couldn't connect to card checkout. Please try again.";
-    submitButton.disabled = !pricingQuote || Date.now() >= new Date(pricingQuote.expiresAt).getTime();
     submitButton.innerHTML = 'Create account &amp; continue to card payment <span aria-hidden="true">→</span>';
+    if (error.status === 409) {
+      pricingQuote = null;
+      accountMessage.textContent = "The quote expired before checkout. Getting an updated price…";
+      await loadPricingQuote();
+    } else {
+      accountMessage.textContent = error.message || "Couldn't connect to card checkout. Please try again.";
+    }
+    submitButton.disabled = !pricingQuote || Date.now() >= new Date(pricingQuote.expiresAt).getTime();
   }
 });
