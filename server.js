@@ -48,6 +48,13 @@ const PUBLIC_FILES = new Set([
   "payment-failed.html",
   "favicon.svg"
 ]);
+const BASE_SECURITY_HEADERS = {
+  "Content-Security-Policy": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; frame-src 'none'",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY"
+};
 const adminSessions = new Map();
 const failedAdminLogins = new Map();
 const pricingQuotes = new Map();
@@ -69,6 +76,12 @@ function requireSupabaseConfig() {
   } catch {
     throw Object.assign(new Error("SUPABASE_URL must be a valid HTTP or HTTPS URL."), { statusCode: 503 });
   }
+}
+
+function getSecurityHeaders() {
+  return new URL(BASE_URL).protocol === "https:"
+    ? { ...BASE_SECURITY_HEADERS, "Strict-Transport-Security": "max-age=31536000; includeSubDomains" }
+    : BASE_SECURITY_HEADERS;
 }
 
 function formatCurrency(amountInMinorUnits, currency = CURRENCY) {
@@ -685,9 +698,9 @@ async function notifySafely(eventDescription, sendNotifications) {
 
 function sendJson(response, statusCode, data, extraHeaders = {}) {
   response.writeHead(statusCode, {
+    ...getSecurityHeaders(),
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff",
     ...extraHeaders
   });
   response.end(JSON.stringify(data));
@@ -695,6 +708,7 @@ function sendJson(response, statusCode, data, extraHeaders = {}) {
 
 function redirect(response, location) {
   response.writeHead(303, {
+    ...getSecurityHeaders(),
     Location: location,
     "Cache-Control": "no-store",
     "Referrer-Policy": "no-referrer"
@@ -970,9 +984,8 @@ function serveStaticFile(response, fileName) {
           ? "image/svg+xml"
           : "text/html; charset=utf-8";
     response.writeHead(200, {
+      ...getSecurityHeaders(),
       "Content-Type": contentType,
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin"
     });
     response.end(contents);
   });

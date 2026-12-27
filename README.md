@@ -36,3 +36,7 @@ The existing local SQLite file, if present, is not automatically imported into S
 ## Netlify frontend
 
 The Node.js API must run on Render; Netlify only serves the static frontend. The [`netlify.toml`](./netlify.toml) configuration proxies `/api/*` requests from `https://passionlink.netlify.app` to Render, so pricing, checkout, and admin requests work without changing the frontend URLs. Keep `PUBLIC_FRONTEND_ORIGINS` set on Render to the exact Netlify site origin. If you use a different custom frontend domain, update that variable and the Netlify proxy destination as needed.
+
+## Security
+
+The app sends a restrictive Content Security Policy and standard security headers from both Netlify and Render. Admin login is rate-limited, admin cookies are `HttpOnly`, `SameSite=Strict`, and `Secure` on HTTPS, state-changing requests validate the trusted origin, and checkout amounts are derived and verified on the server. Keep service keys and the admin password only in Render's environment settings; use a long, unique admin password and rotate any credential that may have been exposed. These controls reduce common risks but cannot guarantee that a website is unhackable.
