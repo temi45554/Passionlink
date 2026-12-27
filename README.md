@@ -11,7 +11,7 @@ PassionLink is a Node.js booking app. The server handles Paystack checkout, stor
    - `PAYSTACK_SECRET_KEY`
    - `BREVO_API_KEY` and `BREVO_SENDER_EMAIL`
    - `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` (at least 12 characters)
-4. Wait for the first deployment, then open the `onrender.com` URL Render gives you. The server uses Render's external URL for Paystack's callback unless `APP_BASE_URL` is explicitly set.
+4. Wait for the first deployment, then open `https://passionlink.onrender.com`. The frontend uses same-origin requests, and this public URL is used for Paystack's callback.
 
 Keep all secret values in Render's environment settings. Never put the Supabase service-role key, Paystack secret, Brevo API key, or admin password in browser code or commit them to GitHub.
 

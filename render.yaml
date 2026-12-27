@@ -9,6 +9,8 @@ services:
     envVars:
       - key: HOST
         value: 0.0.0.0
+      - key: APP_BASE_URL
+        value: https://passionlink.onrender.com
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
