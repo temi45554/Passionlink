@@ -1283,6 +1283,22 @@ const server = http.createServer(async (request, response) => {
 
   if (
     (request.method === "GET" || request.method === "HEAD") &&
+    ["/passionlink.html", "/passionlink/"].includes(url.pathname)
+  ) {
+    redirect(response, "/passionlink");
+    return;
+  }
+
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    url.pathname === "/passionlink"
+  ) {
+    serveStaticFile(response, "passionlink.html");
+    return;
+  }
+
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
     (url.pathname === "/admin" || url.pathname === "/admin/")
   ) {
     redirect(response, "/admin.html");

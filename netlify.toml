@@ -4,6 +4,24 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/passionlink.html"
+  to = "/passionlink"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/passionlink/"
+  to = "/passionlink"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/passionlink"
+  to = "/passionlink.html"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
