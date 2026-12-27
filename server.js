@@ -1082,6 +1082,14 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    (url.pathname === "/admin" || url.pathname === "/admin/")
+  ) {
+    redirect(response, "/admin.html");
+    return;
+  }
+
   if (request.method !== "GET" && request.method !== "HEAD") {
     sendJson(response, 405, { error: "Method not allowed." });
     return;
