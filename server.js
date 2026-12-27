@@ -990,10 +990,20 @@ const server = http.createServer(async (request, response) => {
   if (url.pathname === "/api/pricing" && request.method === "GET") {
     try {
       const quoteId = url.searchParams.get("quoteId");
-      const quote = quoteId
-        ? getPricingQuote(quoteId)
-        : createPricingQuote(await getUsdNgnRate());
-      sendJson(response, 200, publicPricingQuote(quote));
+      let quote;
+      let refreshed = false;
+      if (quoteId) {
+        try {
+          quote = getPricingQuote(quoteId);
+        } catch (error) {
+          if (error.statusCode !== 409) throw error;
+          quote = createPricingQuote(await getUsdNgnRate());
+          refreshed = true;
+        }
+      } else {
+        quote = createPricingQuote(await getUsdNgnRate());
+      }
+      sendJson(response, 200, { ...publicPricingQuote(quote), refreshed });
     } catch (error) {
       if (error.statusCode !== 409) console.error("Could not load live booking prices.", error);
       sendJson(response, error.statusCode || 502, {

@@ -61,6 +61,7 @@ async function loadPricingQuote() {
       }
     }
     if (!result) result = await requestPricingQuote("/api/pricing");
+    if (result.refreshed === true) refreshed = true;
 
     const price = result.prices[booking.duration];
     if (!price) throw new Error("The selected booking duration is unavailable.");
