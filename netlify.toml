@@ -11,12 +11,6 @@
   force = true
 
 [[redirects]]
-  from = "/account/"
-  to = "/account"
-  status = 301
-  force = true
-
-[[redirects]]
   from = "/account"
   to = "https://passionlink.onrender.com/passionlink"
   status = 200
