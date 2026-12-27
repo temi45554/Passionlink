@@ -18,7 +18,7 @@
 
 [[redirects]]
   from = "/passionlink"
-  to = "/passionlink.html"
+  to = "https://passionlink.onrender.com/passionlink"
   status = 200
   force = true
 
