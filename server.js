@@ -1285,13 +1285,13 @@ const server = http.createServer(async (request, response) => {
     (request.method === "GET" || request.method === "HEAD") &&
     ["/passionlink.html", "/passionlink/"].includes(url.pathname)
   ) {
-    redirect(response, "/passionlink");
+    redirect(response, "/account");
     return;
   }
 
   if (
     (request.method === "GET" || request.method === "HEAD") &&
-    url.pathname === "/passionlink"
+    ["/account", "/passionlink"].includes(url.pathname)
   ) {
     serveStaticFile(response, "passionlink.html");
     return;

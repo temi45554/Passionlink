@@ -73,7 +73,7 @@ bookingForm.addEventListener("submit", (event) => {
 
   try {
     sessionStorage.setItem("passionlink-booking", JSON.stringify(booking));
-    window.location.assign("/passionlink");
+    window.location.assign("/account");
   } catch (error) {
     console.error("Could not save the booking details for checkout.", error);
     bookingMessage.textContent = "Couldn't continue to account creation. Please allow session storage and try again.";

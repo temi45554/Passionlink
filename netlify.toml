@@ -6,18 +6,18 @@
 
 [[redirects]]
   from = "/passionlink.html"
-  to = "/passionlink"
+  to = "/account"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/passionlink/"
-  to = "/passionlink"
+  from = "/account/"
+  to = "/account"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/passionlink"
+  from = "/account"
   to = "https://passionlink.onrender.com/passionlink"
   status = 200
   force = true
