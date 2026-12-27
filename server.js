@@ -1015,7 +1015,7 @@ const server = http.createServer(async (request, response) => {
       return;
     }
     try {
-      if (request.headers.origin && new URL(request.headers.origin).host !== request.headers.host) {
+      if (!isSameOrigin(request)) {
         sendJson(response, 403, { error: "Cross-origin requests are not allowed." });
         return;
       }
