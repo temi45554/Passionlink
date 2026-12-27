@@ -2,6 +2,8 @@
 
 PassionLink is a Node.js booking app. The server handles Paystack checkout, stores users/bookings/email queue data in Supabase, and serves the private admin page.
 
+Paystack checkout uses NGN; the current half-day and full-day prices are ₦1,000 and ₦3,000.
+
 ## Deploy to Render
 
 1. In Supabase, run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.

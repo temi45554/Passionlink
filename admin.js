@@ -86,7 +86,12 @@ function buildBookingCard(booking) {
     ["Date", formatBookingDate(booking.booking_date)],
     ["Start time", booking.start_time],
     ["Duration", booking.duration],
-    ["Amount", new Intl.NumberFormat().format(booking.amount / 100)],
+    ["Amount", new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: booking.currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(booking.amount / 100)],
     ["Meeting address", booking.meeting_address || "Not provided"],
     ["Payment reference", booking.paystack_reference]
   ];

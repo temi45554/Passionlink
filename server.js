@@ -21,11 +21,11 @@ const ADMIN_EMAIL = process.env.ADMIN_EMAIL?.trim().toLowerCase();
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const ADMIN_SESSION_LENGTH_MS = 8 * 60 * 60 * 1000;
 const ADMIN_COOKIE_NAME = "passionlink_admin";
-const CURRENCY = "USD";
+const CURRENCY = "NGN";
 const MAX_BODY_BYTES = 16 * 1024;
 const PRICES = {
-  "Half day": { amount: 100000, display: "1,000" },
-  "Full day": { amount: 300000, display: "3,000" }
+  "Half day": { amount: 100000 },
+  "Full day": { amount: 300000 }
 };
 const PUBLIC_FILES = new Set([
   "index.html",
@@ -57,6 +57,15 @@ function requireSupabaseConfig() {
   } catch {
     throw Object.assign(new Error("SUPABASE_URL must be a valid HTTP or HTTPS URL."), { statusCode: 503 });
   }
+}
+
+function formatCurrency(amountInMinorUnits, currency = CURRENCY) {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(amountInMinorUnits / 100);
 }
 
 async function supabaseRequest(resource, options = {}) {
@@ -437,7 +446,7 @@ async function sendBookingEmails(reference, payUrl, customer, booking, price) {
     ["Date", booking.date],
     ["Preferred start", booking.startTime],
     ["Duration", booking.duration],
-    ["Amount", price.display],
+    ["Amount", formatCurrency(price.amount)],
     ["Preferences", booking.preferences],
     ["Meeting address", booking.meetingAddress]
   ];
@@ -466,7 +475,7 @@ async function sendBookingEmails(reference, payUrl, customer, booking, price) {
 }
 
 async function sendPaymentEmails(checkout, booking, reference) {
-  const amount = new Intl.NumberFormat("en-US").format(checkout.amount / 100);
+  const amount = formatCurrency(checkout.amount, checkout.currency);
   const details = [
     ["Name", checkout.full_name],
     ["Email", checkout.email],
@@ -503,7 +512,7 @@ async function sendBookingDecisionEmail(bookingId, status) {
   const row = await getAdminBooking(bookingId);
   if (!row) throw new Error("Booking was not found for email notification.");
   const accepted = status === "accepted";
-  const amount = new Intl.NumberFormat("en-US").format(row.amount / 100);
+  const amount = formatCurrency(row.amount, row.currency);
   return queueEmail(
     `booking-status:${bookingId}:${status}:customer`,
     row.email,
