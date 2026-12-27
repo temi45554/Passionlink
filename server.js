@@ -45,7 +45,8 @@ const PUBLIC_FILES = new Set([
   "admin.html",
   "admin.js",
   "payment-success.html",
-  "payment-failed.html"
+  "payment-failed.html",
+  "favicon.svg"
 ]);
 const adminSessions = new Map();
 const failedAdminLogins = new Map();
@@ -965,7 +966,9 @@ function serveStaticFile(response, fileName) {
       ? "text/css; charset=utf-8"
       : fileName.endsWith(".js")
         ? "text/javascript; charset=utf-8"
-        : "text/html; charset=utf-8";
+        : fileName.endsWith(".svg")
+          ? "image/svg+xml"
+          : "text/html; charset=utf-8";
     response.writeHead(200, {
       "Content-Type": contentType,
       "X-Content-Type-Options": "nosniff",
